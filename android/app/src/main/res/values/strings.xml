@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fast Hand</string>
+    <string name="title_activity_main">Fast Hand</string>
+    <string name="package_name">com.fasthand.work</string>
+    <string name="custom_url_scheme">com.fasthand.work</string>
+</resources>

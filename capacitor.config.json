@@ -1,0 +1,9 @@
+{
+  "appId": "com.fasthand.work",
+  "appName": "Fast Hand",
+  "webDir": "www",
+  "backgroundColor": "#181a19",
+  "plugins": {
+    "CapacitorSQLite": { "iosDatabaseLocation": "Library/CapacitorDatabase", "iosIsEncryption": false, "androidIsEncryption": false }
+  }
+}

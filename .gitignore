@@ -1,0 +1,14 @@
+node_modules/
+www/
+dist-pwa/
+android/app/src/main/assets/public/
+ios/App/App/public/
+android/**/build/
+android/.gradle/
+.DS_Store
+# signing keys must never be uploaded
+*.keystore
+*.jks
+*.p12
+*KEYSTORE*
+signing.properties
