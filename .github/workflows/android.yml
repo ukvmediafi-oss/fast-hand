@@ -19,7 +19,9 @@ jobs:
             exit 1
           fi
           umask 077
-          printf '%s' "$KEY" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/release.keystore" || { echo "::error::ANDROID_KEYSTORE_BASE64 was not copied completely."; exit 1; }
+          KEY="$(printf '%s' "$KEY" | tr -cd 'A-Za-z0-9+/=')"
+          echo "The key has ${#KEY} characters; a complete copy has 1356."
+          printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/release.keystore" || { echo "::error::ANDROID_KEYSTORE_BASE64 is incomplete: ${#KEY} of 1356 characters."; exit 1; }
           PASS="$(printf '%s' "$PASS" | tr -d ' \r\n\t')"
           echo "::add-mask::$PASS"
           keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$PASS" -alias fasthand > /dev/null || { echo "::error::The password does not open the key. Copy both secrets again."; exit 1; }
