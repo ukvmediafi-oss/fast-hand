@@ -1,0 +1,29 @@
+name: Compile check
+on: { push: { branches: [build-check] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build && npx cap sync android
+      - name: Build the app
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          ./gradlew assembleRelease --no-daemon --stacktrace "-PversionCodeCi=1"
+          ls -l app/build/outputs/apk/release/
+      - name: What is inside
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; f="$(ls android/app/build/outputs/apk/release/*.apk)"
+          "$tools/aapt2" dump badging "$f" | grep -E "^package|sdkVersion|targetSdk|uses-permission|application-label:|native-code"
+          "$tools/zipalign" -c -P 16 4 "$f" && echo ALIGNED
+          unzip -l "$f" | grep -E "assets/public|\.so$"
