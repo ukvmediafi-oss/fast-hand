@@ -11,4 +11,5 @@ android/.gradle/
 *.jks
 *.p12
 *KEYSTORE*
+*KEY*.txt
 signing.properties

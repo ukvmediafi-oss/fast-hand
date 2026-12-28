@@ -9,24 +9,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Check the two secrets
+      - name: Check the signing key
         env:
-          KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          A: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          B: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        # one text holds password.key; it is accepted from either secret, whatever the phone added around it
         run: |
-          if [ -z "$KEY" ] || [ -z "$PASS" ]; then
-            echo "::error::Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD under Settings > Secrets and variables > Actions, then run again."
+          umask 077
+          ONE=""
+          for v in "$A" "$B"; do
+            v="$(printf '%s' "$v" | tr -cd 'A-Za-z0-9+/=.')"
+            [ "${#v}" -eq 1397 ] && ONE="$v"
+          done
+          if [ -z "$ONE" ]; then
+            a="$(printf '%s' "$A" | tr -cd 'A-Za-z0-9+/=.')"; b="$(printf '%s' "$B" | tr -cd 'A-Za-z0-9+/=.')"
+            echo "::error::The signing key is incomplete. ANDROID_KEYSTORE_BASE64 has ${#a} characters and ANDROID_KEYSTORE_PASSWORD has ${#b}; one of them must have 1397."
             exit 1
           fi
-          umask 077
-          KEY="$(printf '%s' "$KEY" | tr -cd 'A-Za-z0-9+/=')"
-          echo "The key has ${#KEY} characters; a complete copy has 1356."
-          printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/release.keystore" || { echo "::error::ANDROID_KEYSTORE_BASE64 is incomplete: ${#KEY} of 1356 characters."; exit 1; }
-          RAW="$(printf '%s' "$PASS" | tr -d ' \r\n\t')"
-          PASS="$(printf '%s' "$RAW" | tr 'A-F' 'a-f' | grep -oE '[0-9a-f]{40}' | head -1 || true)"
-          if [ -z "$PASS" ]; then echo "::error::ANDROID_KEYSTORE_PASSWORD is not right: it has ${#RAW} characters, the correct one has 40."; exit 1; fi
+          PASS="${ONE%%.*}"
           echo "::add-mask::$PASS"
-          keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$PASS" -alias fasthand > /dev/null || { echo "::error::The password has the right length but does not belong to this key."; exit 1; }
+          printf '%s' "${ONE#*.}" | base64 -d > "$RUNNER_TEMP/release.keystore" || { echo "::error::The signing key is damaged. Copy it again."; exit 1; }
+          keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$PASS" -alias fasthand > /dev/null || { echo "::error::The signing key does not open. Copy it again."; exit 1; }
+          echo "Signing key is complete."
           echo "FH_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           echo "FH_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7

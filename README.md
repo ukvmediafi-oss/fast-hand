@@ -11,14 +11,9 @@
 
 ## الإعداد، مرة واحدة
 
-**1. مفتاح التوقيع:** ‏Settings، ثم Secrets and variables، ثم Actions، ثم New repository secret. أضف اثنين:
+**1. مفتاح التوقيع:** ‏Settings، ثم Secrets and variables، ثم Actions. ضع كل محتوى الملف `FASTHAND-KEY.txt` في `ANDROID_KEYSTORE_BASE64`. هذا يكفي وحده.
 
-| Name | Secret |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | كل محتوى الملف `ANDROID_KEYSTORE_BASE64.txt` |
-| `ANDROID_KEYSTORE_PASSWORD` | كل محتوى الملف `ANDROID_KEYSTORE_PASSWORD.txt` |
-
-لا ترفع الملفين إلى المستودع. احفظهما في مكان آمن: بدونهما لا تثبت نسخة جديدة فوق القديمة.
+لا ترفع الملف إلى المستودع. احفظه في مكان آمن: بدونه لا تثبت نسخة جديدة فوق القديمة.
 
 **2. صفحة الآيفون:** ‏Settings، ثم Pages، ثم Source، واختر GitHub Actions. مع حساب GitHub المجاني يجب أن يكون المستودع عاماً (Public).
 
